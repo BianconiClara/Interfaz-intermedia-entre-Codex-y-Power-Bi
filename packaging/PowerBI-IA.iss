@@ -15,6 +15,7 @@ OutputBaseFilename=PowerBI-IA-Setup-1.2.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\src\PowerBI.IA\Assets\app.ico
 UninstallDisplayIcon={app}\PowerBI.IA.exe
 CloseApplications=yes
 RestartApplications=no

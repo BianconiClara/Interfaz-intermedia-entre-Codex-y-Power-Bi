@@ -7,6 +7,11 @@ using PowerBI.IA.Services;
 Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 Console.InputEncoding = new System.Text.UTF8Encoding(false);
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+if (args.Contains("--notification-tests"))
+{
+    Environment.ExitCode = CompletionNotificationTests.Run();
+    return;
+}
 if (args.Length == 3 && args[0] == "--verify-linked-files-ui")
 {
     try { await ClientFilesUiDiagnostic.RunAsync(args[1], args[2]); }

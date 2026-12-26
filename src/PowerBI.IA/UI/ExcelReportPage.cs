@@ -72,6 +72,8 @@ public sealed partial class MainForm
             }
             else Home();
         }
+        if (ready && failure == null)
+            NotifyCompletion("Informe de Power BI listo", $"El informe de {client.Name} terminó: los datos están cargados, verificados y guardados.");
         if (failure != null) Dialogs.Result(this, "Falta completar la carga de datos", failure);
     }
     private static string PreviewCaption(WorkbookPreview preview) => $"✓ {preview.Sheets.Count} hoja(s) detectada(s): " + string.Join(", ", preview.Sheets.Take(4).Select(s => s.Name)) + (preview.Warnings.Count > 0 ? " · Revisá la vista previa." : "");

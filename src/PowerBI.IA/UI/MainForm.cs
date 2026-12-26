@@ -40,6 +40,7 @@ public sealed partial class MainForm : Form
 
     public MainForm(LocalStore localStore)
     {
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         store = localStore; settings = store.Read("settings", () => new Settings()); clients = store.Read("clients", () => new List<Client>()); history = store.Read("history", () => new List<HistoryEntry>());
         excelReports = store.Read("excel-reports", () => new List<ExcelReportJob>());
         selected = clients.FirstOrDefault(c => c.Id == settings.SelectedClientId) ?? clients.FirstOrDefault();
@@ -243,6 +244,10 @@ public sealed partial class MainForm : Form
             Home();
             if (action.Key == ExcelReportActions.Plan.Key && state == "Completado")
             {
+                var planReady = ExcelReportActions.IsPlanReady(result);
+                NotifyCompletion(planReady ? "Plan listo para revisar" : "Análisis terminado: faltan datos",
+                    planReady ? $"El plan de {client.Name} está listo. Revisalo y aprobalo para crear el informe."
+                        : $"Terminó el análisis de {client.Name}. Revisá los datos pendientes antes de continuar.");
                 await ReviewExcelPlanAsync(excelJob, excelJob.ApprovedPlan ?? result);
             }
             else if (action.Key == ExcelReportActions.Build.Key && state == "Completado")
