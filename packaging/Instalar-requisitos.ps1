@@ -44,6 +44,17 @@ function Ensure-Winget([string]$Command, [string]$Package) {
     Refresh-Path
     if (!(Get-Command $Command -ErrorAction SilentlyContinue)) { throw "No se encontro $Command despues de instalarlo. Reinicia Windows y repeti este script." }
 }
+function Ensure-PowerBi {
+    $installed = Find-PowerBi
+    if ($installed) { Write-Host "OK: Power BI Desktop ($installed)"; return $installed }
+    if (!(Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'Falta winget para instalar Power BI Desktop. Instala o actualiza App Installer desde Microsoft Store y vuelve a ejecutar este archivo.' }
+    Write-Host 'Instalando Power BI Desktop. Windows puede pedir permisos de administrador.'
+    Invoke-Checked 'winget.exe' @('install', '--id', 'Microsoft.PowerBI', '--exact', '--source', 'winget', '--architecture', 'x64', '--silent', '--no-upgrade', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+    $installed = Find-PowerBi
+    if (!$installed) { throw 'No se encontro Power BI Desktop despues de instalarlo. Si Windows pide reiniciar, reinicia y repeti este script; si ya esta instalado en otra carpeta, revisa su instalacion.' }
+    Write-Host "OK: Power BI Desktop ($installed)"
+    return $installed
+}
 function Get-Checks {
     $codex = Find-Codex
     $prefix = Join-Path $env:APPDATA 'npm\node_modules'
@@ -61,7 +72,7 @@ function Get-Checks {
         'Codex nativo' = [bool]$codex
         'Puente Power BI' = (Test-Path -LiteralPath (Join-Path $prefix '@microsoft\powerbi-desktop-bridge-cli\dist\cli.js'))
         'Editor de informes' = (Test-Path -LiteralPath (Join-Path $prefix '@microsoft\powerbi-report-authoring-cli\package.json'))
-        'Power BI Desktop existente' = [bool](Find-PowerBi)
+        'Power BI Desktop' = [bool](Find-PowerBi)
         'Skills de Power BI' = [bool]$skills
         'Registro de herramientas Codex' = [bool]$mcp
     }
@@ -83,7 +94,8 @@ try {
     New-Item -ItemType Directory -Path $logFolder -Force | Out-Null
     $logFile = Join-Path $logFolder ('instalacion-' + (Get-Date -Format yyyyMMdd-HHmmss) + '.txt')
     Start-Transcript -Path $logFile | Out-Null; $logging = $true
-    Write-Host 'Se descargaran herramientas oficiales de Microsoft y OpenAI. Windows puede pedir permisos para Node.js y Git.'
+    Write-Host 'Se descargaran herramientas oficiales de Microsoft y OpenAI. Windows puede pedir permisos para Node.js, Git y Power BI Desktop.'
+    $powerBi = Ensure-PowerBi
     Ensure-Winget 'node.exe' 'OpenJS.NodeJS.LTS'
     Ensure-Winget 'git.exe' 'Git.Git'
     if (!(Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'Node.js no incluye npm disponible. Repara su instalacion y repeti el script.' }
@@ -109,7 +121,6 @@ try {
     $settings = if (Test-Path -LiteralPath $settingsFile) { Get-Content -LiteralPath $settingsFile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
     $settings | Add-Member -NotePropertyName CodexPath -NotePropertyValue $codex -Force
     $settings | Add-Member -NotePropertyName SkillsFolder -NotePropertyValue (Join-Path $skillVersion.FullName 'skills') -Force
-    $powerBi = Find-PowerBi
     if ($powerBi -and (!$settings.PSObject.Properties['PowerBiPath'] -or !$settings.PowerBiPath)) {
         $settings | Add-Member -NotePropertyName PowerBiPath -NotePropertyValue $powerBi -Force
     }
@@ -128,7 +139,7 @@ try {
     if (@($checks.Values | Where-Object { !$_ }).Count) { throw 'Quedaron componentes pendientes. Revisa los puntos FALTA, completa la instalacion indicada y repeti este script.' }
     Write-Host ''
     Write-Host 'Herramientas preparadas. Abri la app, completa el inicio de sesion de Codex con ChatGPT y elegi la plantilla PBIP aprobada.'
-    Write-Host 'Power BI Desktop no se instalo ni se actualizo. Registro:' $logFile
+    Write-Host 'Power BI Desktop disponible. Registro:' $logFile
     if (!(Test-Path -LiteralPath (Join-Path $AppFolder 'PowerBI.IA.exe'))) { throw 'Las herramientas se prepararon, pero falta instalar la app con PowerBI-IA-Setup-1.2.0.exe.' }
     exit 0
 } catch {

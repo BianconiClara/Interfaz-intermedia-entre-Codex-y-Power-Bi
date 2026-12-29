@@ -38,5 +38,5 @@ Name: "{userprograms}\Power BI + IA"; Filename: "{app}\PowerBI.IA.exe"; WorkingD
 Name: "{userdesktop}\Power BI + IA"; Filename: "{app}\PowerBI.IA.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Instalar-requisitos.bat"; Description: "Preparar los requisitos (requiere Internet; no instala Power BI Desktop)"; Flags: postinstall shellexec skipifsilent unchecked
+Filename: "{app}\Instalar-requisitos.bat"; Description: "Preparar los requisitos (requiere Internet; instala Power BI Desktop si falta)"; Flags: postinstall shellexec skipifsilent unchecked
 Filename: "{app}\PowerBI.IA.exe"; Description: "Abrir Power BI + IA"; Flags: postinstall nowait skipifsilent unchecked

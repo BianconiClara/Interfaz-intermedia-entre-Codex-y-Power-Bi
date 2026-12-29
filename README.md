@@ -4,7 +4,7 @@ Aplicación de escritorio Windows 10/11 en C# y WinForms, .NET 8. Usa el Codex C
 
 ## Entrega instalable 1.2.0
 
-La distribución para el cliente está en `dist/Entrega-1.2.0`: instalador Windows x64, BAT y PowerShell de requisitos, guía y resultados de testeo. Seguí [README_INSTALACION.md](README_INSTALACION.md). Power BI Desktop debe estar instalado; no se instala desde estos scripts. Sesión de ChatGPT y plantilla PBIP aprobada se configuran para cada cliente. Para reconstruir: `build-installer.bat` con Inno Setup 6 y SDK .NET.
+La distribución para el cliente está en `dist/Entrega-1.2.0`: instalador Windows x64, BAT y PowerShell de requisitos, guía y resultados de testeo. Seguí [README_INSTALACION.md](README_INSTALACION.md). El script instala Power BI Desktop de 64 bits mediante WinGet si falta y conserva la instalación existente si la detecta. Sesión de ChatGPT y plantilla PBIP aprobada se configuran para cada cliente. Para reconstruir: `build-installer.bat` con Inno Setup 6 y SDK .NET.
 
 ## Compilar y ejecutar
 

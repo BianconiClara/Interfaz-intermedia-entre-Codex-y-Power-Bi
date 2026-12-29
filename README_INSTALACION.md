@@ -14,13 +14,13 @@ Entregá la carpeta completa `Entrega-1.2.0` (o su ZIP). Contiene:
 
 1. Extraé el ZIP completo en una carpeta local. Cerrá la app si ya está abierta.
 2. Abrí `PowerBI-IA-Setup-1.2.0.exe`. Instala para el usuario actual en `%LOCALAPPDATA%\Programs\PowerBI-IA`, crea accesos directos y agrega la opción de desinstalar en Windows. No necesita Visual Studio ni instalar .NET por separado.
-3. Ejecutá `Instalar-requisitos.bat` **con el usuario que va a usar la app**, sin elegir “Ejecutar como otro usuario”. Si Windows pide permiso para instalar Node.js o Git, aceptalo con una cuenta autorizada.
+3. Ejecutá `Instalar-requisitos.bat` **con el usuario que va a usar la app**, sin elegir “Ejecutar como otro usuario”. Si Windows pide permiso para instalar Node.js, Git o Power BI Desktop, aceptalo con una cuenta autorizada.
 4. Abrí Power BI + IA desde el escritorio o Inicio. En Configuración → Abrir Codex, iniciá sesión con **la cuenta ChatGPT del cliente**. No hace falta una clave API. El acceso y la cuota dependen de esa cuenta.
 5. Elegí la **carpeta de una plantilla PBIP aprobada**, que debe contener un único `.pbip` y sus carpetas `.Report` y `.SemanticModel`. No selecciones solamente `.Report`. Esta entrega no incluye datos ni plantillas privadas de quien desarrolló la app. Si todavía no tenés una plantilla, prepará y revisá una en Power BI Desktop antes de crear el primer informe.
 6. Confirmá la carpeta de clientes y la ruta de Power BI Desktop en Configuración. El script intenta detectar la instalación existente. Ejecutá **Verificar sistema** y revisá cualquier punto pendiente.
 7. Creá un informe de prueba con un Excel del cliente: elegí tema y colores, revisá la propuesta escrita, aprobala y comprobá el resultado en Power BI Desktop.
 
-**Power BI Desktop ya debe estar instalado. El instalador y el script no lo instalan ni lo actualizan.** Tampoco instalan Office, Python, Visual Studio, VS Code ni el SDK de .NET.
+**El script instala Power BI Desktop de 64 bits mediante WinGet si no detecta una instalación existente.** Necesita Internet, App Installer (WinGet) y puede pedir permisos de administrador. Si ya está instalado, conserva esa instalación. `-CheckOnly` solo comprueba los requisitos. No se instalan Office, Python, Visual Studio, VS Code ni el SDK de .NET.
 
 ## Qué prepara el BAT
 
