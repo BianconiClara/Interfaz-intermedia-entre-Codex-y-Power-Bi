@@ -24,13 +24,14 @@ public sealed partial class MainForm
         buttons.Controls.Add(Theme.Button("Ver uso", (_, _) => Guard(() => Process.Start(new ProcessStartInfo("https://chatgpt.com/codex/settings/usage") { UseShellExecute = true }))));
         foreach (Button button in buttons.Controls) { button.AutoSize = false; button.MinimumSize = new Size(125, 30); button.Size = new Size(138, 30); button.Padding = Padding.Empty; button.Margin = new Padding(0, 0, 0, 3); }
         var timer = new System.Windows.Forms.Timer { Interval = 180000 };
-        timer.Tick += async (_, _) => { if (!running) await RefreshUsageAsync(); };
+        timer.Tick += async (_, _) => { if (!running && settings.SetupComplete) await RefreshUsageAsync(); };
         Shown += (_, _) => timer.Start();
         Disposed += (_, _) => { timer.Dispose(); usageTip.Dispose(); };
         panel.Controls.Add(usageLabel); panel.Controls.Add(buttons); return panel;
     }
     private async Task<CodexUsageSnapshot?> RefreshUsageAsync()
     {
+        if (!settings.SetupComplete) { ShowUsage("Prepará tu equipo desde Configuración para conectar tu cuenta ChatGPT."); return null; }
         if (readingUsage || IsDisposed) return null;
         readingUsage = true;
         try

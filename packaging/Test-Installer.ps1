@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$setup = Join-Path $root 'dist\Entrega-1.2.0\PowerBI-IA-Setup-1.2.0.exe'
+$setup = Join-Path $root 'dist\Entrega-1.3.0\PowerBI-IA-Setup-1.3.0.exe'
 $testRoot = Join-Path $root ('artifacts\installer-test-' + [guid]::NewGuid().ToString('N'))
 $target = Join-Path $testRoot 'Aplicacion con espacios'
 $registryKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{55F3160C-A531-4335-B629-1869B12635DB}_is1'
@@ -27,6 +27,9 @@ try {
     Run-Process $setup @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS', '/TASKS=""', ('/DIR="' + $target + '"'), ('/LOG="' + (Join-Path $testRoot 'install.log') + '"'))
     $installed = $true
     Check (Test-Path -LiteralPath (Join-Path $target 'PowerBI.IA.exe')) 'Instala en una ruta con espacios'
+    Check (Test-Path -LiteralPath (Join-Path $target 'Setup\Instalar-requisitos.ps1')) 'Incluye el preparador integrado para el inicio guiado'
+    Check (Test-Path -LiteralPath (Join-Path $target 'Templates\Base\Base.pbip')) 'Incluye la base PBIP limpia'
+    Check (Test-Path -LiteralPath (Join-Path $target 'Templates\Base\Base.SemanticModel\definition\model.tmdl')) 'Incluye el modelo vacío de la base'
     Check (Test-Path $registryKey) 'Registra la desinstalacion en Windows para el usuario actual'
     $source = Join-Path $root 'dist\PowerBI-IA'
     $files = @(Get-ChildItem -LiteralPath $source -File -Recurse | Where-Object { $_.Extension -ne '.pdb' -and $_.Name -ne 'VALIDACION.md' })

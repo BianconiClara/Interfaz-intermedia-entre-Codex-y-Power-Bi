@@ -1,11 +1,15 @@
 [CmdletBinding()]
 param(
     [switch]$CheckOnly,
+    [switch]$FromApp,
     [string]$TemplateFolder = '',
-    [string]$AppFolder = ''
+    [string]$AppFolder = '',
+    [string]$StateFolder = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+if (!$StateFolder) { $StateFolder = Join-Path $env:LOCALAPPDATA 'PowerBI_IA' }
 if (!$AppFolder) {
     $AppFolder = if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'PowerBI.IA.exe')) { $PSScriptRoot } else { Join-Path $env:LOCALAPPDATA 'Programs\PowerBI-IA' }
 }
@@ -89,8 +93,8 @@ try {
         if (@($checks.Values | Where-Object { !$_ }).Count) { exit 2 }
         exit 0
     }
-    if (Get-Process -Name 'PowerBI.IA' -ErrorAction SilentlyContinue) { throw 'Cerra Power BI + IA antes de preparar los requisitos y volve a ejecutar este archivo.' }
-    $logFolder = Join-Path $env:LOCALAPPDATA 'PowerBI_IA\Logs'
+    if (!$FromApp -and (Get-Process -Name 'PowerBI.IA' -ErrorAction SilentlyContinue)) { throw 'Cerra Power BI + IA antes de preparar los requisitos y volve a ejecutar este archivo.' }
+    $logFolder = Join-Path $StateFolder 'Logs'
     New-Item -ItemType Directory -Path $logFolder -Force | Out-Null
     $logFile = Join-Path $logFolder ('instalacion-' + (Get-Date -Format yyyyMMdd-HHmmss) + '.txt')
     Start-Transcript -Path $logFile | Out-Null; $logging = $true
@@ -100,7 +104,13 @@ try {
     Ensure-Winget 'git.exe' 'Git.Git'
     if (!(Get-Command npm.cmd -ErrorAction SilentlyContinue)) { throw 'Node.js no incluye npm disponible. Repara su instalacion y repeti el script.' }
     $nodeMajor = [int]((& node.exe -p 'parseInt(process.versions.node)').Trim())
-    if ($nodeMajor -lt 20) { throw 'Se requiere Node.js 20 o superior. Actualiza Node.js LTS y repeti el script.' }
+    if ($nodeMajor -lt 20) {
+        Write-Host 'Actualizando Node.js LTS para preparar el equipo...'
+        Invoke-Checked 'winget.exe' @('install', '--id', 'OpenJS.NodeJS.LTS', '--exact', '--source', 'winget', '--silent', '--accept-package-agreements', '--accept-source-agreements', '--disable-interactivity')
+        Refresh-Path
+        $nodeMajor = [int]((& node.exe -p 'parseInt(process.versions.node)').Trim())
+        if ($nodeMajor -lt 20) { throw 'No se pudo activar Node.js 20 o superior. Reinicia Windows y reintenta la preparacion.' }
+    }
     $npmPrefix = Join-Path $env:APPDATA 'npm'
     Invoke-Checked 'npm.cmd' @('install', '--global', '--prefix', $npmPrefix, '@openai/codex@0.179.0', '@microsoft/powerbi-desktop-bridge-cli@1.1.0', '@microsoft/powerbi-report-authoring-cli@0.5.0')
     $codex = Find-Codex
@@ -116,8 +126,7 @@ try {
     $skillRoot = Join-Path $configHome 'plugins\cache\fabric-collection\powerbi-authoring'
     $skillVersion = Get-ChildItem -LiteralPath $skillRoot -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'skills\powerbi-report-cli\SKILL.md') } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (!$skillVersion) { throw 'No se encontraron las skills del plugin instalado.' }
-    $stateFolder = Join-Path $env:LOCALAPPDATA 'PowerBI_IA'
-    $settingsFile = Join-Path $stateFolder 'settings.json'
+    $settingsFile = Join-Path $StateFolder 'settings.json'
     $settings = if (Test-Path -LiteralPath $settingsFile) { Get-Content -LiteralPath $settingsFile -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
     $settings | Add-Member -NotePropertyName CodexPath -NotePropertyValue $codex -Force
     $settings | Add-Member -NotePropertyName SkillsFolder -NotePropertyValue (Join-Path $skillVersion.FullName 'skills') -Force
@@ -140,7 +149,7 @@ try {
     Write-Host ''
     Write-Host 'Herramientas preparadas. Abri la app, completa el inicio de sesion de Codex con ChatGPT y elegi la plantilla PBIP aprobada.'
     Write-Host 'Power BI Desktop disponible. Registro:' $logFile
-    if (!(Test-Path -LiteralPath (Join-Path $AppFolder 'PowerBI.IA.exe'))) { throw 'Las herramientas se prepararon, pero falta instalar la app con PowerBI-IA-Setup-1.2.0.exe.' }
+    if (!(Test-Path -LiteralPath (Join-Path $AppFolder 'PowerBI.IA.exe'))) { throw 'Las herramientas se prepararon, pero falta instalar la app con PowerBI-IA-Setup-1.3.0.exe.' }
     exit 0
 } catch {
     Write-Host ('ERROR: ' + $_.Exception.Message) -ForegroundColor Red

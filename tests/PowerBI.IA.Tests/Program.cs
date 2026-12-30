@@ -7,6 +7,27 @@ using PowerBI.IA.Services;
 Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 Console.InputEncoding = new System.Text.UTF8Encoding(false);
 Console.OutputEncoding = new System.Text.UTF8Encoding(false);
+if (args.Contains("--setup-tests"))
+{
+    Environment.ExitCode = FirstRunSetupTests.Run();
+    return;
+}
+if (args.Contains("--check-setup-environment"))
+{
+    try
+    {
+        var setup = new FirstRunSetupService(new LocalStore(Path.Combine(Path.GetTempPath(), "PowerBI_setup_check_" + Guid.NewGuid().ToString("N"))));
+        var detected = new Settings(); using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var checks = await setup.InspectAsync(detected, timeout.Token);
+        foreach (var check in checks) Console.WriteLine((check.Ok ? "PASS " : "FAIL ") + check.Name);
+        await setup.VerifyAccountAsync(detected, timeout.Token);
+        Console.WriteLine("PASS Existing ChatGPT session verified without an AI task");
+        setup.EnsureTemplate(detected); Console.WriteLine("PASS Included base configured in isolated state");
+        Environment.ExitCode = checks.All(c => c.Ok) ? 0 : 1;
+    }
+    catch (Exception ex) { Console.Error.WriteLine(CodexEvents.Redact(ex.Message)); Environment.ExitCode = 1; }
+    return;
+}
 if (args.Contains("--notification-tests"))
 {
     Environment.ExitCode = CompletionNotificationTests.Run();

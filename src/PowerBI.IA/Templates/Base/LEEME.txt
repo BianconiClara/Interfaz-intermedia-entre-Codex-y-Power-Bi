@@ -1,0 +1,4 @@
+Base limpia de Power BI + IA.
+No contiene tablas, medidas, conexiones, credenciales ni datos de ejemplo.
+La página Inicio está vacía. El informe se construye desde el Excel del usuario
+después de que revise y apruebe el plan.

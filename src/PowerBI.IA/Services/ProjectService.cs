@@ -106,6 +106,16 @@ public sealed class ProjectService
         var target = SafeFiles.Inside(settings.ClientsFolder, name);
         if (Directory.Exists(target)) throw new IOException("Ya existe una carpeta con ese nombre.");
         SafeFiles.Copy(settings.TemplateFolder, target);
+        foreach (var platform in SafeFiles.Files(target).Where(p => Path.GetFileName(p) == ".platform"))
+        {
+            var metadata = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(platform))
+                ?? throw new IOException("La identidad de la plantilla no tiene un formato válido.");
+            if (metadata["config"] is System.Text.Json.Nodes.JsonObject config && config.ContainsKey("logicalId"))
+            {
+                config["logicalId"] = Guid.NewGuid().ToString();
+                File.WriteAllText(platform, metadata.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            }
+        }
         Directory.CreateDirectory(Path.Combine(target, "Datos_entrada"));
         var agents = Path.Combine(target, "AGENTS.md");
         var rules = "\n# Power BI + IA\nTrabajá solamente en este proyecto. Usá las skills compartidas skills-for-fabric, powerbi-report authoring y semantic-model-authoring si están disponibles. Nunca instales herramientas ni cambies configuración global. No elimines archivos, tablas, columnas ni relaciones. No cambies fuentes o credenciales sin autorización explícita. La aplicación crea backups antes de las tareas de escritura. Validá DAX y PBIR. Revisá visualmente las páginas cuando las herramientas estén disponibles. No uses MCP para modificar el modelo vivo; trabajá solamente sobre los archivos de la copia. Si hay hasUnsavedChanges=true, detenete y pedí guardar primero. Informá validaciones no disponibles; no inventes datos.\n";

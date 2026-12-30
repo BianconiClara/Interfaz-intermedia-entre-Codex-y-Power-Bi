@@ -1,10 +1,10 @@
-﻿# Power BI + IA 1.2.0 — Instalación para el cliente
+# Power BI + IA 1.3.0 — Instalación para el cliente
 
 ## Archivos para entregar
 
-Entregá la carpeta completa `Entrega-1.2.0` (o su ZIP). Contiene:
+Entregá la carpeta completa `Entrega-1.3.0` (o su ZIP). Contiene:
 
-- `PowerBI-IA-Setup-1.2.0.exe`: instalador de la aplicación para Windows x64.
+- `PowerBI-IA-Setup-1.3.0.exe`: instalador de la aplicación para Windows x64.
 - `Instalar-requisitos.bat` y `Instalar-requisitos.ps1`: preparación de herramientas. Ambos archivos deben estar juntos.
 - `README.md`: esta guía.
 - `SHA256SUMS.txt`: hashes de los archivos de la entrega.
@@ -13,26 +13,28 @@ Entregá la carpeta completa `Entrega-1.2.0` (o su ZIP). Contiene:
 ## Instalación en la PC del cliente
 
 1. Extraé el ZIP completo en una carpeta local. Cerrá la app si ya está abierta.
-2. Abrí `PowerBI-IA-Setup-1.2.0.exe`. Instala para el usuario actual en `%LOCALAPPDATA%\Programs\PowerBI-IA`, crea accesos directos y agrega la opción de desinstalar en Windows. No necesita Visual Studio ni instalar .NET por separado.
-3. Ejecutá `Instalar-requisitos.bat` **con el usuario que va a usar la app**, sin elegir “Ejecutar como otro usuario”. Si Windows pide permiso para instalar Node.js, Git o Power BI Desktop, aceptalo con una cuenta autorizada.
-4. Abrí Power BI + IA desde el escritorio o Inicio. En Configuración → Abrir Codex, iniciá sesión con **la cuenta ChatGPT del cliente**. No hace falta una clave API. El acceso y la cuota dependen de esa cuenta.
-5. Elegí la **carpeta de una plantilla PBIP aprobada**, que debe contener un único `.pbip` y sus carpetas `.Report` y `.SemanticModel`. No selecciones solamente `.Report`. Esta entrega no incluye datos ni plantillas privadas de quien desarrolló la app. Si todavía no tenés una plantilla, prepará y revisá una en Power BI Desktop antes de crear el primer informe.
-6. Confirmá la carpeta de clientes y la ruta de Power BI Desktop en Configuración. El script intenta detectar la instalación existente. Ejecutá **Verificar sistema** y revisá cualquier punto pendiente.
-7. Creá un informe de prueba con un Excel del cliente: elegí tema y colores, revisá la propuesta escrita, aprobala y comprobá el resultado en Power BI Desktop.
+2. Abrí `PowerBI-IA-Setup-1.3.0.exe`. Instala para el usuario actual en `%LOCALAPPDATA%\Programs\PowerBI-IA`, crea accesos directos y agrega la opción de desinstalar en Windows. No necesita Visual Studio ni instalar .NET por separado.
+3. Abrí **Power BI + IA** desde el escritorio o Inicio. En el asistente de bienvenida, pulsá **Preparar mi equipo**. La app busca las herramientas y prepara lo que falte; no tenés que localizar Codex ni ejecutar el BAT por separado. Si Windows pide permiso para instalar Node.js, Git o Power BI Desktop, aceptalo con una cuenta autorizada.
+4. Pulsá **Iniciar sesión con ChatGPT** y completá el acceso en tu navegador con la cuenta del usuario. Si ya había una sesión, se comprueba automáticamente; también podés pulsar **Ya inicié sesión: comprobar**. No hace falta una clave API. El acceso y la cuota dependen de esa cuenta.
+5. La app configura automáticamente una **base PBIP limpia incluida**: una página vacía, sin tablas, medidas, conexiones ni datos privados. Cada informe nuevo se crea a partir de una copia; su diseño y sus datos se construyen después de aprobar el plan. Si ya hay una plantilla personalizada válida, se conserva.
+6. Confirmá la carpeta propuesta para los informes, o pulsá **Cambiar carpeta**. Luego elegí **Comprobar y continuar**. La app solo muestra **Tu equipo está listo** cuando las herramientas, la cuenta, la plantilla y las carpetas se comprobaron. Pulsá **Crear mi primer informe**.
+7. Cargá un Excel del cliente, elegí tema y colores, revisá la propuesta escrita, aprobala y comprobá el resultado en Power BI Desktop.
+
+Si no podés terminar ahora, elegí **Configurar más tarde** y retomá desde **Configuración → Preparar mi equipo**. Si falla un paso, podés reintentarlo y consultar **Ver detalles**. Las rutas manuales y las plantillas personalizadas quedan en **Configuración → Configuración avanzada**. Revisar un equipo ya configurado conserva las carpetas existentes salvo que el usuario elija cambiarlas.
 
 **El script instala Power BI Desktop de 64 bits mediante WinGet si no detecta una instalación existente.** Necesita Internet, App Installer (WinGet) y puede pedir permisos de administrador. Si ya está instalado, conserva esa instalación. `-CheckOnly` solo comprueba los requisitos. No se instalan Office, Python, Visual Studio, VS Code ni el SDK de .NET.
 
 ## Qué prepara el BAT
 
-- Node.js LTS y Git mediante WinGet, si no están disponibles. Se requiere Node.js 20 o superior; si hay una versión anterior, el script pide actualizarla y volver a ejecutarlo.
+- Node.js LTS y Git mediante WinGet, si no están disponibles. Se requiere Node.js 20 o superior; si hay una versión anterior, el script intenta actualizarla.
 - Codex CLI oficial `0.179.0`, puente local Power BI `1.1.0` y editor de informes `0.5.0`, mediante npm para el usuario actual.
 - Plugin `powerbi-authoring` desde el repositorio público de Microsoft `microsoft/skills-for-fabric`. Para un marketplace nuevo utiliza la revisión `25648a4efe364a302bf07940c8792ea98aab4047`. Si ya existe uno, respeta su registro.
 - Skills y MCP locales incluidos en ese plugin. En su primer uso el servidor MCP puede descargar componentes adicionales mediante npm; requiere conexión.
 - Rutas de Codex, skills y Power BI en la configuración de la app. Conserva los otros campos y crea una copia de `settings.json` antes de actualizarlo.
 
-El script **no inicia sesión por vos**, no crea informes y no envía datos contables. La app solicita consentimiento antes de usar datos con IA. Para instalar y usar IA necesitás Internet. Windows 10/11 x64; otros sistemas y ARM64 no se validaron. Si falta WinGet, instalá o actualizá **App Installer** desde Microsoft Store y volvé a ejecutar el BAT.
+La preparación **no inicia sesión por vos**, no crea informes y no envía datos contables. El acceso se completa en el navegador. La app solicita consentimiento antes de usar datos con IA. Para instalar y usar IA necesitás Internet. Windows 10/11 x64; otros sistemas y ARM64 no se validaron. Si falta WinGet, instalá o actualizá **App Installer** desde Microsoft Store y reintentá **Preparar mi equipo**. El BAT sigue disponible como alternativa para soporte técnico, con la app cerrada.
 
-Podés indicar la plantilla al preparar requisitos:
+Opcional, para soporte: podés indicar una plantilla personalizada al preparar requisitos mediante el BAT. Si no indicás una, el asistente de la app utiliza la base incluida:
 
 ```bat
 Instalar-requisitos.bat -TemplateFolder "C:\Plantillas\Contable"
@@ -63,7 +65,7 @@ Para desinstalar: **Configuración de Windows → Aplicaciones → Power BI + IA
 - **Windows no reconoce el editor**: este instalador no está firmado digitalmente. Verificá su origen y el hash; si tu empresa bloquea ejecutables sin firma, pedí la validación del responsable de IT. No desactives el antivirus ni políticas corporativas.
 - **Node.js/Git no aparecen después de instalar**: reiniciá Windows y volvé a ejecutar el BAT.
 - **Codex sin sesión o sin cuota**: abrí Codex desde Configuración e iniciá sesión con la cuenta correcta.
-- **No encuentra la plantilla**: verificá que seleccionaste su carpeta raíz y que incluye PBIP, Report y SemanticModel.
+- **No encuentra la base incluida**: reinstalá la aplicación. Si utilizás una plantilla personalizada, revisá su carpeta raíz en Configuración avanzada: debe incluir PBIP, Report y SemanticModel.
 - **No detecta Power BI Desktop**: elegí su ejecutable desde Configuración; la versión Store puede requerir detección manual.
 - **Falla la descarga de herramientas**: comprobá Internet, proxy y permisos de tu organización. El script muestra el error y registra el paso que falló; no lo presenta como instalación completada.
 

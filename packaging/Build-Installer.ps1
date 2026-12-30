@@ -16,11 +16,11 @@ try {
     }
     & $Compiler (Join-Path $PSScriptRoot 'PowerBI-IA.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Fallo el compilador del instalador.' }
-    $delivery = Join-Path $root 'dist\Entrega-1.2.0'
+    $delivery = Join-Path $root 'dist\Entrega-1.3.0'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Instalar-requisitos.bat'), (Join-Path $PSScriptRoot 'Instalar-requisitos.ps1') -Destination $delivery -Force
     Copy-Item -LiteralPath (Join-Path $root 'README_INSTALACION.md') -Destination (Join-Path $delivery 'README.md') -Force
     Copy-Item -LiteralPath (Join-Path $root 'TESTEO_FINAL.md') -Destination $delivery -Force
     Get-ChildItem -LiteralPath $delivery -File | Where-Object Name -ne 'SHA256SUMS.txt' | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash + '  ' + $_.Name } | Set-Content -LiteralPath (Join-Path $delivery 'SHA256SUMS.txt') -Encoding ASCII
-    Compress-Archive -Path (Join-Path $delivery '*') -DestinationPath (Join-Path $root 'dist\PowerBI-IA-1.2.0-Instalable.zip') -Force
+    Compress-Archive -Path (Join-Path $delivery '*') -DestinationPath (Join-Path $root 'dist\PowerBI-IA-1.3.0-Instalable.zip') -Force
     Write-Host "Entrega lista: $delivery"
 } finally { Pop-Location }

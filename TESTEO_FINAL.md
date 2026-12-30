@@ -1,42 +1,44 @@
-﻿# Testeo final — Power BI + IA 1.2.0
+# Testeo final — Power BI + IA 1.3.0
 
-Fecha: 25 de diciembre de 2026. Entorno: Windows x64, usuario de desarrollo; no es una máquina virtual limpia.
+Fecha: 29 de diciembre de 2026. Entorno: Windows x64 del equipo de desarrollo; no es una PC limpia.
 
 ## Resultados
 
 | Comprobación | Resultado |
 | --- | --- |
-| Suite completa de la aplicación | 173 aprobadas, 0 fallidas |
-| Compilación Release y publicación autónoma win-x64 | Correctas |
-| Construcción del instalador con Inno Setup 6.4.3 | Correcta |
-| Instalación real por usuario en ruta con espacios | Correcta |
-| Registro de desinstalación en Windows | Correcto |
-| Integridad del contenido instalado | 481 archivos de publicación comparados por SHA256, coincidentes |
-| Apertura de la app instalada | Correcta; seis pantallas capturadas |
-| Actualización automática de archivos agregados desde fuera de la app | Correcta |
-| Reinstalación sobre la misma carpeta | Reemplaza archivos de programa y conserva archivos ajenos |
-| Desinstalación real | Retira ejecutable y registro; conserva archivos ajenos |
-| Datos del usuario real | settings.json, clients.json, history.json y excel-reports.json conservan sus hashes |
-| Sintaxis de scripts PowerShell | Correcta |
-| Ejecución del BAT con -CheckOnly | Código 0; herramientas detectadas en el equipo actual |
-| Exclusión de Power BI Desktop del instalador y de las acciones de instalación | Comprobada; solo se detecta la instalación existente |
-| Datos privados en el payload | No se encontraron auth.json, settings.json, clients.json, .env, Excel, PBIX ni PBIP privados |
-| Historial de validaciones de desarrollo | VALIDACION.md se excluye del instalador; la entrega incluye este reporte final |
+| Suite existente de la aplicación | 173 aprobadas, 0 fallidas; incluye 17 de carga de datos y 17 del asistente de informes |
+| Inicio guiado y ejecución del preparador | 13 aprobadas, 0 fallidas |
+| Notificaciones | 7 aprobadas, 0 fallidas |
+| Script de requisitos | 6 aprobadas, 0 fallidas; instalación simulada, sin instalar software |
+| Detección real de herramientas en esta PC | 11 componentes detectados, todos OK |
+| Sesión ChatGPT existente | Comprobada por el CLI, sin tarea de IA ni generación de informes |
+| Base incluida | PBIP limpio copiado a estado de prueba; TMDL cargado por MCP, 0 tablas, 0 medidas y 0 relaciones |
+| Validación visual de la base en Desktop | Aprobada: esquema PBIR sin errores ni advertencias, apertura en Desktop y captura revisada de Inicio; base vacía esperada |
+| Instalación, actualización y desinstalación de 1.3.0 | Aprobadas: ruta con espacios, integridad SHA256, arranque, actualización y conservación de datos reales |
 
-La suite cubre validación e importación de Excel, rutas y copias, backup/restauración, lectura completa, construcción por etapas, recuperación, gestión de clientes/archivos, integración simulada de Codex y carga de datos, y navegación del asistente a diferentes escalas de pantalla. Las pruebas de interfaz usan ventanas de prueba y clics de mouse; no generan informes de producción.
+El inicio guiado se prueba con sesión y detección simuladas para no instalar software ni cambiar las cuentas del equipo. Las pruebas del preparador ejecutan PowerShell real contra scripts de prueba aislados: rutas con espacios, fallo de proceso y cancelación. Se comprueba que no se guarda SetupComplete sin verificaciones, que los reintentos funcionan y que las carpetas y plantillas personalizadas válidas se conservan. La base incluida no contiene tablas, medidas, fuentes, credenciales, caché ni datos de ejemplo. La página Inicio está intencionalmente vacía.
 
-## Evidencia para desarrollo
+## Evidencia reproducible
 
-- `artifacts/final-tests-1.2.0.txt`: salida completa de la suite.
-- `artifacts/build-installer.txt`: publicación y compilación del instalador.
-- `artifacts/installer-test-1.2.0.txt`: pruebas de instalación, actualización y desinstalación.
-- `artifacts/installer-test-*/`: logs del instalador y capturas de la app instalada con estado de prueba aislado.
-- `packaging/Test-Installer.ps1`: prueba reproducible; se niega a ejecutarse si ya hay una instalación de la app registrada para ese usuario.
+- `dotnet run --project tests/PowerBI.IA.Tests -c Release`
+- `dotnet run --project tests/PowerBI.IA.Tests -c Release -- --setup-tests`
+- `dotnet run --project tests/PowerBI.IA.Tests -c Release -- --notification-tests`
+- `dotnet run --project tests/PowerBI.IA.Tests -c Release -- --check-setup-environment` (lee componentes y sesión existentes; no inicia sesión ni genera contenido)
+- `powershell -NoProfile -ExecutionPolicy Bypass -File packaging/Test-Requisitos.ps1`
+- `packaging/Test-Installer.ps1` usa estado de prueba y se niega a reemplazar una instalación ya registrada.
+- Logs de esta ejecución en `artifacts/tests-1.3.0.log` y `artifacts/setup-tests-1.3.0.log`.
 
-## Alcance pendiente en la PC del cliente
+## Límites
 
-No se reinstalaron Node.js, Git ni Codex en una PC limpia, ni se probó un reinicio o un proxy corporativo. El BAT se ejecutó en modo de comprobación sobre este equipo, que ya tiene esas herramientas. La prueba de instalación valida el paquete y la aplicación publicada, no garantiza la instalación de dependencias en todos los entornos.
+No se descargaron ni instalaron todas las dependencias desde cero en una PC limpia. No se probó un proxy corporativo, un reinicio, la denegación real de UAC ni un inicio de sesión nuevo en navegador con otra cuenta. No se ejecutó una generación completa de un informe real con Codex. Las verificaciones automáticas no garantizan la disponibilidad de cuota de la cuenta ni sustituyen la revisión del informe final en Power BI.
 
-No se inició una nueva sesión de ChatGPT ni se consumió cuota para construir un informe real en esta ronda de empaquetado. La plantilla PBIP aprobada y la sesión del cliente se configuran en su PC. La aceptación final del flujo con datos reales requiere crear un informe de prueba, comprobar cifras, carga y guardado en su Power BI Desktop.
+## Plantilla: alcance y persistencia
 
-El instalador de la app no tiene firma digital. La distribución es Windows x64; ARM64, Linux y macOS no se validaron. El instalador no modifica Power BI Desktop y no elimina los datos del usuario al desinstalar.
+| Comprobación | Resultado y evidencia |
+| --- | --- |
+| Alcance | Base nueva vacía; ninguna fuente, tabla, medida o dato privado. Cada copia obtiene un logicalId nuevo sin modificar el original. |
+| Validez | TMDL cargado por MCP; PBIR validado por CLI; el proyecto abrió en Desktop y se revisó la página Inicio. |
+| Cálculos y seguridad | No aplicable: la base no contiene medidas, datos ni roles. |
+| Persistencia | Guardada en src/PowerBI.IA/Templates/Base y incluida en el instalador. No se publicó ningún informe ni modelo en Fabric. |
+
+La revisión automática rechazó la eliminación de la captura temporal con el motivo "blocked by policy". Quedó pendiente retirar manualmente la carpeta de prueba `%LOCALAPPDATA%\Power BI Report Authoring\Screenshots\validation-Base-20261230T000427Z-cce27a3c-bac7-4267-8d91-aa9f1b276c36`. No se borraron carpetas compartidas ni archivos del usuario.

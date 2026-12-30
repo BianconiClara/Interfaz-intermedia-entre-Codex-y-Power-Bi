@@ -2,9 +2,9 @@
 
 Aplicación de escritorio Windows 10/11 en C# y WinForms, .NET 8. Usa el Codex CLI instalado y la sesión ChatGPT del usuario. No utiliza una API de OpenAI, no pide claves y no requiere VS Code para operar.
 
-## Entrega instalable 1.2.0
+## Entrega instalable 1.3.0
 
-La distribución para el cliente está en `dist/Entrega-1.2.0`: instalador Windows x64, BAT y PowerShell de requisitos, guía y resultados de testeo. Seguí [README_INSTALACION.md](README_INSTALACION.md). El script instala Power BI Desktop de 64 bits mediante WinGet si falta y conserva la instalación existente si la detecta. Sesión de ChatGPT y plantilla PBIP aprobada se configuran para cada cliente. Para reconstruir: `build-installer.bat` con Inno Setup 6 y SDK .NET.
+La distribución para el cliente está en `dist/Entrega-1.3.0`: instalador Windows x64, BAT y PowerShell de requisitos, guía y resultados de testeo. Seguí [README_INSTALACION.md](README_INSTALACION.md). El primer inicio ofrece **Preparar mi equipo**: detecta herramientas, instala las que falten, configura una base PBIP limpia incluida y comprueba la sesión ChatGPT después del acceso en el navegador. El usuario solo confirma dónde guardar sus informes. El BAT queda como alternativa de soporte. Las rutas técnicas están en **Configuración avanzada**. Para reconstruir: `build-installer.bat` con Inno Setup 6 y SDK .NET.
 
 ## Compilar y ejecutar
 
@@ -55,7 +55,7 @@ La interfaz depende de servicios pequeños. `ICodexService` permite agregar post
 
 ## Configuración
 
-El primer inicio abre un asistente. También se puede completar todo en Configuración: carpeta de clientes, plantilla, Power BI Desktop, Codex nativo, VS Code opcional y skills compartidas. La aplicación detecta Codex en PATH y dentro del paquete npm de `@openai`; nunca ejecuta los wrappers `.ps1` o `.cmd`. Detecta instalaciones habituales de Desktop y su registro App Paths; para instalaciones Store puede ser necesaria la ruta manual.
+El primer inicio abre el asistente **Preparar mi equipo → Iniciar sesión con ChatGPT → Comprobar y continuar**. La base PBIP limpia se copia a `%LOCALAPPDATA%\PowerBI_IA\Plantillas\Base-1`; el usuario no elige ejecutables ni skills. Las rutas manuales, las plantillas personalizadas y VS Code opcional están en **Configuración avanzada**. La aplicación detecta Codex en PATH y dentro del paquete npm de `@openai`; utiliza el ejecutable nativo. Detecta Power BI Desktop, incluida Microsoft Store. El asistente verifica la sesión mediante el CLI sin iniciar una tarea de IA ni consumir cuota de generación.
 
 Archivos por usuario: `%LOCALAPPDATA%/PowerBI_IA/`.
 

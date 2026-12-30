@@ -1,5 +1,7 @@
 # De tu Excel a un informe
 
+La primera vez, pulsá **Preparar mi equipo** en la bienvenida. La app detecta e instala las herramientas que falten, incluye una base limpia para tus informes y te guía para **Iniciar sesión con ChatGPT** en el navegador. Elegí dónde guardar tu trabajo y pulsá **Comprobar y continuar → Crear mi primer informe**. No necesitás buscar Codex, elegir una plantilla ni ejecutar comandos. Podés retomar desde **Configuración** y consultar las rutas solo en **Configuración avanzada**.
+
 1. En **Mis clientes → Crear informe nuevo → Cliente y datos**, escribí el nombre del cliente. Si ya existe, se usará su carpeta aunque escribas el nombre con distintas mayúsculas, tildes o espacios. Los nombres parecidos se ofrecen como sugerencias: elegí la sugerencia solo si corresponde.
 2. Arrastrá un único **Excel .xlsx** o pulsá **Buscar el archivo en mi compu**. La aplicación comprueba su contenido. Si aparece un aviso rojo, seguí sus indicaciones; desaparecerá al elegir un archivo válido. **Ver mis datos** permite consultar la muestra leída.
 3. En **Qué mostrar**, elegí Ventas, Gastos y resultados o Cobros pendientes, y un diseño Sobrio, Moderno o Colorido. Podés agregar un pedido opcional. **Atrás** conserva lo ingresado.
@@ -13,7 +15,7 @@ Si **Crear informe** está deshabilitado, el aviso indica qué falta verificar. 
 
 La creación tiene tres etapas: preparar datos y medidas, diseñar páginas y revisar el informe. Puede tardar varios minutos y podés cancelarla. Si falla, el resultado y el Historial muestran el motivo concreto. Para retomar un pedido ya aprobado, usá Continuar creación; no hace falta cargar otro cliente ni instalar Python.
 
-No necesitás escribir comandos ni conocer los archivos técnicos de Power BI. La persona que instaló la aplicación deja preparado el diseño base una sola vez. Si el Excel es antiguo `.xls`, guardá una copia como `.xlsx` antes de elegirlo.
+No necesitás escribir comandos ni conocer los archivos técnicos de Power BI. La aplicación prepara su base incluida durante el inicio guiado. Si el Excel es antiguo `.xls`, guardá una copia como `.xlsx` antes de elegirlo.
 
 ## Archivos de cada cliente
 

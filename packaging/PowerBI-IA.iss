@@ -1,4 +1,4 @@
-#define AppVersion "1.2.0"
+#define AppVersion "1.3.0"
 [Setup]
 AppId={{55F3160C-A531-4335-B629-1869B12635DB}
 AppName=Power BI + IA
@@ -10,8 +10,8 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
-OutputDir=..\dist\Entrega-1.2.0
-OutputBaseFilename=PowerBI-IA-Setup-1.2.0
+OutputDir=..\dist\Entrega-1.3.0
+OutputBaseFilename=PowerBI-IA-Setup-1.3.0
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -38,5 +38,4 @@ Name: "{userprograms}\Power BI + IA"; Filename: "{app}\PowerBI.IA.exe"; WorkingD
 Name: "{userdesktop}\Power BI + IA"; Filename: "{app}\PowerBI.IA.exe"; WorkingDir: "{app}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\Instalar-requisitos.bat"; Description: "Preparar los requisitos (requiere Internet; instala Power BI Desktop si falta)"; Flags: postinstall shellexec skipifsilent unchecked
 Filename: "{app}\PowerBI.IA.exe"; Description: "Abrir Power BI + IA"; Flags: postinstall nowait skipifsilent unchecked

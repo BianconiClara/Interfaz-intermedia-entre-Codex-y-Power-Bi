@@ -300,7 +300,7 @@ public sealed partial class MainForm : Form
         catch (Exception ex) { Error(ex); }
         finally { running = false; }
     }
-    private void Configuration()
+    private void AdvancedConfiguration()
     {
         var page = Page("Configuración", "Conectá tus herramientas. No necesitás claves API ni contraseñas.");
         var fields = new Dictionary<string, TextBox>();
@@ -316,7 +316,7 @@ public sealed partial class MainForm : Form
             if (!Path.IsPathFullyQualified(fields["Carpeta de clientes"].Text)) throw new ArgumentException("Elegí una carpeta de clientes con ruta completa.");
             if (!Path.IsPathFullyQualified(fields["Carpeta de archivos"].Text)) throw new ArgumentException("Elegí una carpeta de archivos con ruta completa.");
             settings.FilesFolder = fields["Carpeta de archivos"].Text;
-            settings.ClientsFolder = fields["Carpeta de clientes"].Text; settings.TemplateFolder = fields["Carpeta plantilla"].Text; settings.PowerBiPath = fields["Ruta Power BI Desktop"].Text; settings.CodexPath = fields["Ruta Codex"].Text; settings.VsCodePath = fields["Ruta VS Code (opcional)"].Text; settings.SkillsFolder = fields["Skills for Fabric"].Text; settings.SetupComplete = true; store.Save("settings", settings);
+            settings.ClientsFolder = fields["Carpeta de clientes"].Text; settings.TemplateFolder = fields["Carpeta plantilla"].Text; settings.PowerBiPath = fields["Ruta Power BI Desktop"].Text; settings.CodexPath = fields["Ruta Codex"].Text; settings.VsCodePath = fields["Ruta VS Code (opcional)"].Text; settings.SkillsFolder = fields["Skills for Fabric"].Text; settings.SetupComplete = false; store.Save("settings", settings);
         }
         page.Controls.Add(Theme.Row(Theme.Button("Guardar", (_, _) => Guard(() => { Save(); MessageBox.Show(this, "Configuración guardada."); }), true), Theme.Button("Verificar sistema", async (_, _) => { try { Save(); await CheckSystemAsync(true); } catch (Exception ex) { Error(ex); } }), Theme.Button("Abrir Codex", (_, _) => Guard(() =>
         {
@@ -337,21 +337,18 @@ public sealed partial class MainForm : Form
     }
     private async Task SetupAsync()
     {
-        using var form = new Form { Text = "Configuremos Power BI + IA", Width = 740, Height = 560, StartPosition = FormStartPosition.CenterParent, Font = Font, BackColor = Theme.Background };
-        var page = Theme.Stack(); page.Controls.Add(Theme.Text("Configuremos Power BI + IA", 22, true));
-        page.Controls.Add(Theme.Text("Podés completar los pasos ahora o continuarlos desde Configuración."));
-        var paths = new[] { EnvironmentChecker.FindExecutable("codex", settings.CodexPath), EnvironmentChecker.FindExecutable("PBIDesktop", settings.PowerBiPath), settings.TemplateFolder, settings.ClientsFolder, settings.SkillsFolder };
-        var labels = new[] { "1. Buscar Codex", "2. Buscar Power BI Desktop", "3. Elegir plantilla", "4. Carpeta de clientes", "6. Skills for Fabric" };
-        for (int i = 0; i < labels.Length; i++)
+        if (running) return;
+        running = true;
+        try
         {
-            int index = i; var label = Theme.Text(paths[i].Length > 0 ? "Configurado" : "Pendiente", 10);
-            page.Controls.Add(Theme.Row(Theme.Button(labels[i], (_, _) => { var path = index < 2 ? Dialogs.File(form, labels[index], "Ejecutable|*.exe") : Dialogs.Folder(form, labels[index]); if (path != null) { paths[index] = path; label.Text = "Configurado"; } }), label));
+            using var wizard = new SetupWizardForm(settings, new FirstRunSetupService(store));
+            if (wizard.ShowDialog(this) == DialogResult.OK && wizard.Completed)
+            {
+                system.Text = "Equipo listo";
+                ResetWizard(); ExcelReportPage();
+            }
         }
-        page.Controls.Add(Theme.Text("5. Verificar MCP: se comprobará al finalizar. No se cambia la configuración global.", 10));
-        page.Controls.Add(Theme.Button("Empezar", (_, _) => form.DialogResult = DialogResult.OK, true)); form.Controls.Add(page);
-        if (form.ShowDialog(this) == DialogResult.OK)
-        {
-            settings.CodexPath = paths[0]; settings.PowerBiPath = paths[1]; settings.TemplateFolder = paths[2]; settings.ClientsFolder = paths[3]; settings.SkillsFolder = paths[4]; settings.SetupComplete = true; store.Save("settings", settings); await CheckSystemAsync(true);
-        }
+        finally { running = false; }
+        await Task.CompletedTask;
     }
 }

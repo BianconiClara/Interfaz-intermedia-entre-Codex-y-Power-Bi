@@ -33,6 +33,7 @@ public sealed partial class MainForm
 
     private void ExcelReportPage()
     {
+        if (!settings.SetupComplete) { Configuration(); return; }
         SetNavigation("Nuevo informe");
         foreach (Control old in content.Controls.Cast<Control>().ToArray()) old.Dispose();
         content.Controls.Clear();
